@@ -20,6 +20,19 @@ fn key_event(ui : Int32, key : String) -> String {
 }
 
 ///|
+fn key_event_shift(ui : Int32, key : String, shift : Bool) -> String {
+  event(
+    ui,
+    Json::object({
+      "type": Json("key"),
+      "key": Json(key),
+      "mod": Json(false),
+      "shift": Json(shift),
+    }).stringify(),
+  )
+}
+
+///|
 fn assert_seek(result : String, source : Double) -> Unit raise {
   let list = effects(result)
   assert_true(
@@ -37,6 +50,25 @@ fn assert_seek(result : String, source : Double) -> Unit raise {
     }),
   )
   assert_eq(command_effects(result).length(), 0)
+}
+
+///|
+test "single-source arrow seek steps one frame and ten frames with shift" {
+  let snapshot = @video.video_open(
+    "{\"durationMs\":30000,\"width\":1920,\"height\":1080,\"hasAudio\":false}", "",
+  )
+  let core = @test_support.number_result(snapshot, "session").to_int()
+  let ui = open(snapshot)
+  ignore(frame(ui, 1000, 700))
+  ignore(
+    event(ui, "{\"type\":\"playback\",\"sourceMs\":5000,\"playing\":false}"),
+  )
+  assert_seek(key_event_shift(ui, "ArrowRight", false), 5033)
+  assert_seek(key_event_shift(ui, "ArrowRight", true), 5363)
+  assert_seek(key_event_shift(ui, "ArrowLeft", true), 5033)
+  assert_seek(key_event_shift(ui, "ArrowLeft", false), 5000)
+  close(ui)
+  @video.video_dispose(core)
 }
 
 ///|
