@@ -243,7 +243,7 @@ fn keyboard(
   if key != "ArrowLeft" && key != "ArrowRight" && key != "Home" && key != "End" {
     return
   }
-  let step = if shift { 1000.0 } else { 33.0 }
+  let step = if shift { 330.0 } else { 33.0 }
   let direction = if key == "ArrowLeft" { -1.0 } else { 1.0 }
   if s.focus == "trim-start" || s.focus == "trim-end" {
     if !enabled(s, s.focus) {
