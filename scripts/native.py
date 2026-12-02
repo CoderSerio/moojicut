@@ -62,7 +62,7 @@ class NativeBuild:
         manifest = (ROOT / "moon.mod").read_text()
         self.name = self.manifest_value(manifest, "name")
         self.version = self.manifest_value(manifest, "version")
-        self.release_version = release_version or self.version + "-alpha.16"
+        self.release_version = release_version or self.version + "-alpha.1"
         version = re.fullmatch(r"([0-9]+\.[0-9]+\.[0-9]+)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?",
                                self.release_version)
         if not version:
@@ -659,7 +659,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("build", "dev", "test", "test-text", "smoke", "release", "archive-test"))
     parser.add_argument("--release-version", metavar="VERSION",
-                        help="Release label (default: <moon.mod version>-alpha.16).")
+                        help="Release label; required for release (for example 0.1.0-alpha.25).")
     parser.add_argument("--profile", choices=("development", "smoke", "production"),
                         help="Default: isolated development; release uses production, smoke uses smoke.")
     parser.add_argument("--test-id", help="Stable lowercase identifier for an isolated test profile.")
@@ -668,6 +668,8 @@ def main():
     parser.add_argument("--translation", action="store_true",
                         help="With test-text, run installed-only Translation (never downloads languages).")
     args = parser.parse_args()
+    if args.command == "release" and not args.release_version:
+        parser.error("release requires --release-version")
     if args.translation and args.command != "test-text":
         parser.error("--translation is only supported with test-text")
     profile = args.profile or {"release": "production", "smoke": "smoke"}.get(args.command, "development")

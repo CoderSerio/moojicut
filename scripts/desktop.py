@@ -21,6 +21,14 @@ from native_modules import native_sources, object_path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def project_version():
+    manifest = (ROOT / "moon.mod").read_text(encoding="utf-8")
+    match = re.search(r'^version\s*=\s*"([^"]+)"', manifest, re.M)
+    if not match:
+        raise RuntimeError("Missing version in root moon.mod.")
+    return match.group(1)
+
+
 class DesktopBuild:
     def __init__(self, version):
         if sys.platform not in ("win32", "linux"):
@@ -613,9 +621,11 @@ def main():
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("build", "dev", "test", "smoke", "release"))
-    parser.add_argument("--release-version", default="0.1.0-alpha.16")
+    parser.add_argument("--release-version", help="Release label; required for release (for example 0.1.0-alpha.25).")
     args = parser.parse_args()
-    native = DesktopBuild(args.release_version)
+    if args.command == "release" and not args.release_version:
+        parser.error("release requires --release-version")
+    native = DesktopBuild(args.release_version or project_version() + "-dev")
     if args.command == "dev":
         native.build()
         subprocess.Popen([str(native.executable), "--preferences"], cwd=native.bundle, env=native.env)
