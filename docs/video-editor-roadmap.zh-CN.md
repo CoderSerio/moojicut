@@ -25,7 +25,7 @@
 - 全片静音与画面裁剪写入 v2 文档和媒体计划，同时作用于预览与导出，可撤销并随草稿恢复。画面裁剪先在共享画布上调整候选范围，应用时提交一次；取消不改文档，重置恢复完整画面。它不是逐片段关键帧裁剪或聚焦效果。
 - 多段调序目前通过前移/后移按钮，尚无自由拖动重排；无重新关联、缩略图缓存、字幕和转场；波形已按上方 2026-11-17 更新接入 macOS，其他平台待补。
 - 原生 ABI 已提供同一套带 revision、批量事务和 requestId 的编辑命令，但正式视频 CLI 与本地应用服务尚未接入。macOS 正式入口已接入 v2 原子保存、恢复和退出保护；自动回归使用生成素材验证，不代替人工录屏与更新验收。
-- Windows 仍用旧录制/编辑宿主，Linux 尚无视频媒体链；新共享界面的对应宿主未接入，native/wasm 的核心测试不代表三个系统均已实装。
+- Windows 与 Linux 已接入共享 v2 剪辑宿主与 MP4 导出（`platform/shared/app/video_editor_host.c` 及 `platform/windows/app/video_editor.c`、`platform/linux/app/video_editor.c`）；Windows/Linux 的构建与媒体回归由 CI 覆盖，macOS 原生回归另行本地执行。波形解码仍仅 macOS 接入，Windows/Linux 待补。native/wasm 的核心测试与 CI 构建不代表真实设备、导出成片和音画同步已人工验收。
 
 旧 `src/internal/features/video_editor/core/legacy_document` 继续提供 v1 API。`src/internal/features/video_editor/core` 承载 v2 文档与命令。正式编辑器优先严格校验 `edit-v2.json`，只有该文件不存在时才读取并迁移旧 `edit.json`；已有 v2 损坏或不可读时不退回旧版。新编辑写入独立 v2 文件，保留原片与旧文件。最近草稿恢复跳过无效候选且不改写它们；保存失败保留内存编辑，阻止关闭、退出与导出并允许重试。`MCVideoMedia` 同时接受 v1/v2 计划，不再要求 v2 区间按原片顺序排列。以下章节保留完整目标设计，其中字幕、效果、多素材等仍是后续计划。
 
