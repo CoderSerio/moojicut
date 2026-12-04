@@ -445,3 +445,37 @@ test "video without an audio track keeps actual half-speed and an enabled keyboa
   close(ui)
   @project_core.close(core)
 }
+
+///|
+test "independent audio allows video half-speed while audio keeps its own timing" {
+  let (ui, core) = project_fixture()
+  ignore(project_apply(ui, core, activate_event(ui, "project-unlink")))
+  let video = project_clips(sessions[ui], "video")[0]
+  let audio = project_clips(sessions[ui], "audio")[0]
+  assert_eq(video.link_group, "")
+  assert_eq(audio.link_group, "")
+  ignore(activate_event(ui, "clip:\{video.id}"))
+  ignore(activate_event(ui, "project-speed"))
+  ignore(key_event(ui, "Home"))
+  let row = node(ui, "clip-rate-0.5", 1040, 700)
+  assert_true(boolean(row, "enabled") && boolean(row, "focused"))
+  let chosen = key_event(ui, "Enter")
+  let op = project_op(chosen)
+  assert_eq(string(op, "type"), "setSpeed")
+  assert_eq(number(@protocol.object_field(op, "rate"), "num"), 1)
+  assert_eq(number(@protocol.object_field(op, "rate"), "den"), 2)
+  ignore(project_apply(ui, core, chosen))
+  let slowed = project_clips(sessions[ui], "video")[0]
+  assert_eq(slowed.duration, video.duration * 2)
+  let unchanged = project_clips(sessions[ui], "audio")[0]
+  assert_eq(unchanged.start, audio.start)
+  assert_eq(unchanged.duration, audio.duration)
+  assert_eq(unchanged.source_start, audio.source_start)
+  assert_eq(unchanged.source_end, audio.source_end)
+  assert_eq(sessions[ui].snapshot.output_duration, slowed.duration / 90)
+  ignore(project_apply(ui, core, activate_event(ui, "undo")))
+  assert_eq(project_clips(sessions[ui], "video")[0].duration, video.duration)
+  assert_eq(project_clips(sessions[ui], "audio")[0].duration, audio.duration)
+  close(ui)
+  @project_core.close(core)
+}

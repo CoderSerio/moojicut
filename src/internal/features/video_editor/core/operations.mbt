@@ -101,9 +101,10 @@ fn allocate(next : Ref[Int32]) -> Int32 raise @protocol.InputError {
 }
 
 ///|
-// The first release has no independent-track ripple policy. A crossing audio
-// clip must be explicitly unlinked/repositioned by the caller, never silently
-// shortened or duplicated. Entire clips after the boundary shift together.
+// The first release has no independent-track ripple policy. Never silently
+// shorten or duplicate a crossing audio clip; shrinking (delta < 0) refuses,
+// while extending (delta > 0) leaves it in place. Clips after the boundary
+// shift together.
 fn ripple_other(
   c : Clip,
   from : Double,
@@ -117,6 +118,9 @@ fn ripple_other(
     return shifted(c, delta)
   }
   if c.start + c.duration > from {
+    if delta > 0 {
+      return c
+    }
     raise @protocol.InputError(
       "ambiguous_ripple", "独立音频跨过编辑范围，请关闭合拢或先调整音频位置。",
     )
