@@ -900,3 +900,42 @@ test "removeGap atomically refuses audio occupying any part of the gap including
   close(muted)
   close(tail)
 }
+
+///|
+test "extending a video across independent audio slows it and ripples later clips only" {
+  let id = test_session(12000)
+  ignore(split_at(id, "v1", 540000))
+  ignore(simple(id, "unlink", "v1"))
+  let audio = clip(id, "a1")
+  ignore(
+    edit(
+      id,
+      @json.parse(
+        "{\"type\":\"setSpeed\",\"clipId\":\"v1\",\"rate\":{\"num\":1,\"den\":2}}",
+      ),
+    ),
+  )
+  assert_eq(clip(id, "v1")["durationTicks"], Json(1080000))
+  assert_eq(clip(id, "a1")["startTicks"], audio["startTicks"])
+  assert_eq(clip(id, "a1")["sourceStartTicks"], audio["sourceStartTicks"])
+  assert_eq(clip(id, "a1")["sourceEndTicks"], audio["sourceEndTicks"])
+  assert_eq(clip(id, "a1")["durationTicks"], audio["durationTicks"])
+  assert_eq(clip(id, "v2")["startTicks"], Json(1080000))
+  assert_eq(clip(id, "a2")["startTicks"], Json(1080000))
+  assert_eq(duration(id), 1620000)
+  close(id)
+}
+
+///|
+test "shrinking a video across independent audio still refuses under ripple" {
+  let id = test_session(12000)
+  ignore(simple(id, "unlink", "v1"))
+  expect_failure(
+    id,
+    @json.parse(
+      "{\"type\":\"setSpeed\",\"clipId\":\"v1\",\"rate\":{\"num\":3,\"den\":1}}",
+    ),
+    "ambiguous_ripple",
+  )
+  close(id)
+}
