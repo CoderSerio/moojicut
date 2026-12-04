@@ -236,7 +236,15 @@ fn clip_rate_label(c : ProjectClip) -> String {
     }
   }
   let hundredths = (rate * 100 + 0.5).to_int()
-  "\{hundredths / 100}.\{pad2(hundredths % 100)}×"
+  let whole = hundredths / 100
+  let fraction = hundredths % 100
+  if fraction == 0 {
+    "\{whole}×"
+  } else if fraction % 10 == 0 {
+    "\{whole}.\{fraction / 10}×"
+  } else {
+    "\{whole}.\{pad2(fraction)}×"
+  }
 }
 
 ///|

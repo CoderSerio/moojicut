@@ -445,3 +445,37 @@ test "video without an audio track keeps actual half-speed and an enabled keyboa
   close(ui)
   @project_core.close(core)
 }
+
+///|
+test "custom clip rates render without redundant trailing zeros" {
+  let whole = {
+    id: "v1",
+    kind: "video",
+    source_start: 0.0,
+    source_end: 12000.0,
+    start: 0.0,
+    duration: 3000.0,
+    link_group: "",
+  }
+  assert_eq(clip_rate_label(whole), "4×")
+  let one_decimal = {
+    id: "v1",
+    kind: "video",
+    source_start: 0.0,
+    source_end: 2500.0,
+    start: 0.0,
+    duration: 1000.0,
+    link_group: "",
+  }
+  assert_eq(clip_rate_label(one_decimal), "2.5×")
+  let two_decimals = {
+    id: "v1",
+    kind: "video",
+    source_start: 0.0,
+    source_end: 2500.0,
+    start: 0.0,
+    duration: 10000.0,
+    link_group: "",
+  }
+  assert_eq(clip_rate_label(two_decimals), "0.25×")
+}
